@@ -1,0 +1,7 @@
+Incident ID,Incident Type,Severity,Status
+101,Phishing,High,Open
+102,Malware,Medium,Resolved
+103,Ransomware,Critical,Investigating
+104,Unauthorized Access,High,Open
+105,Suspicious Login,Low,Resolved
+106,Data Breach,Critical,Open
