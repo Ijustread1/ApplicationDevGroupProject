@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybersecurity Incident Tracker | Python Code</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f4f6f9;
+            color: #222;
+            line-height: 1.6;
+        }
+        h1 { color: green; text-align: center; line-height: 1.25; }
+        h2, h3 { color: #17365D; }
+        nav { margin-bottom: 20px; }
+        a { color: #17365D; }
+        a:focus-visible, pre:focus-visible { outline: 3px solid #17365D; outline-offset: 4px; }
+        .projectCard {
+            background-color: lightgrey;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid lightgray;
+            border-radius: 10px;
+        }
+        .projectCard h2 { margin-top: 0; }
+        li { margin-bottom: 8px; }
+        pre {
+            background-color: #fff;
+            border: 1px solid #999;
+            border-radius: 5px;
+            padding: 15px;
+            overflow-x: auto;
+            white-space: pre;
+            tab-size: 4;
+            line-height: 1.5;
+        }
+        code { font-family: Consolas, "Courier New", monospace; }
+        pre code { font-size: 14px; }
+        footer { margin-top: 25px; }
+        @media (max-width: 600px) {
+            body { margin: 15px; }
+            .projectCard { padding: 15px; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Cybersecurity Incident Tracker</h1>
+        <nav aria-label="Main navigation"><a href="index.html">Back to Team Home</a></nav>
+    </header>
+    <main>
+        <section class="projectCard" aria-labelledby="about-heading">
+            <h2 id="about-heading">About Our Project</h2>
+            <p>Our team developed this Python project for Stockton University's
+            CIST 3470: Application Development course. The Cybersecurity Incident
+            Tracker helps users record and manage cybersecurity incidents in one place.</p>
+            <p>Each record contains an incident ID, an incident type, a severity level,
+            and a status. For example, a user could record a phishing incident with
+            a High severity and an Investigating status. Users enter and maintain
+            these records themselves; the program does not automatically detect attacks.</p>
+        </section>
+        <section class="projectCard" aria-labelledby="operations-heading">
+            <h2 id="operations-heading">How the Program Works</h2>
+            <p>The program runs in a terminal and displays a menu. Users type one of
+            the following commands:</p>
+            <ul>
+                <li><code>list</code> — Displays all saved incidents, or a message when there are none.</li>
+                <li><code>add</code> — Creates an incident with a unique numeric ID, an incident type,
+                a severity of Low, Medium, High, or Critical, and a status of Open, Investigating, or Resolved.</li>
+                <li><code>update</code> — Finds an incident by ID and lets the user change its type,
+                severity, or status. Pressing Enter keeps the existing value. Changes are saved after confirmation.</li>
+                <li><code>del</code> — Finds an incident by ID and asks for confirmation before deleting it.</li>
+                <li><code>exit</code> — Closes the program.</li>
+            </ul>
+            <p>Records are stored in <code>cybersecurity_incidents.csv</code> in the same
+            folder as the Python script, so saved records remain available after the
+            program closes. If the CSV file is missing, the program creates a new one.</p>
+            <p>Input checks help prevent empty required fields, duplicate IDs, and
+            unsupported severity or status values. After invalid input, users can
+            retry or cancel the operation.</p>
+        </section>
+        <section class="projectCard" aria-labelledby="source-heading">
+            <h2 id="source-heading">Full Python Source Code</h2>
+            <p>The complete Version 4 source from our project is shown below.
+            </p>
+            <p>On smaller screens, scroll horizontally inside the code box to read long lines.</p>
+            <pre tabindex="0" aria-label="Complete Python incident tracker source"><code>
+# Cybersecurity Incident Tracker V4
+# CIST 3470 - Group Project
+import csv
+import os
+
+# CSV file location, this is the file we need to utilize.
+FILENAME = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "cybersecurity_incidents.csv"
+)
+
+
+# This function saves incidents to the csv when the user is done creating them
+def save_incidents(incidents):
+
+    with open(FILENAME, "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+
+        writer.writerow([
+            "Incident ID",
+            "Incident Type",
+            "Severity",
+            "Status"
+        ])
+
+        writer.writerows(incidents)
+
+
+# This function reads incidents from CSV file
+def read_incidents():
+
+    incidents = []
+
+    try:
+        with open(FILENAME, "r", newline="", encoding="utf-8") as file:
+            reader = csv.reader(file)
+
+            next(reader, None)  # Skip header
+
+            for row in reader:
+                if len(row) == 4:
+                    incidents.append(row)
+# This serves as an indication that the file is unable to be located
+    except FileNotFoundError:
+        print("CSV file not found. Creating a new file.")
+        save_incidents([])
+
+    return incidents
+
+
+# Validate user input and allow retries, this is crucial incase the user makes a mistake and does not want to restart the entire program.
+def get_valid_input(prompt, valid_options=None, allow_empty=False):
+
+    while True:
+
+        user_input = input(prompt).strip()
+
+        # Allow Enter to keep existing information
+        if allow_empty and user_input == "":
+            return ""
+
+        # Check for empty input
+        if user_input == "":
+            print("\nInvalid input! This field cannot be empty.")
+
+        # Check predefined options
+        elif valid_options is not None:
+
+            if user_input.lower() in valid_options:
+                return user_input.capitalize()
+
+            print("\nInvalid input!")
+            print("Valid options:", ", ".join(valid_options))
+
+        # Accept nonempty incident descriptions
+        else:
+            return user_input
+
+        # Ask whether the user wants to retry, this is crucial, and saves time!
+        while True:
+
+            retry = input(
+                "\nWould you like to try again? (yes/no): "
+            ).strip().lower()
+
+            if retry in ["yes", "y"]:
+                break
+
+            elif retry in ["no", "n", "exit"]:
+                print("\nOperation cancelled.")
+                return None
+
+            else:
+                print("Invalid choice! Enter yes or no.")
+
+
+# Validate incident ID
+def get_valid_id(prompt, incidents, check_duplicate=False):
+
+    while True:
+
+        incident_id = input(prompt).strip()
+
+        # Checks that ID contains only digits!
+        if not incident_id.isdigit():
+            print("\nInvalid ID! Please enter a number.")
+
+        else:
+            # Normalize ID to avoid 001 and 1 being different
+            incident_id = str(int(incident_id))
+
+            # Check for duplicate IDs when adding
+            if check_duplicate:
+
+                duplicate = False
+
+                for incident in incidents:
+                    if incident[0].isdigit() and int(incident[0]) == int(incident_id):
+                        duplicate = True
+                        break
+
+                if duplicate:
+                    print("\nIncident ID already exists!")
+
+                else:
+                    return incident_id
+
+            # Check that ID exists when updating/deleting
+            else:
+
+                for incident in incidents:
+                    if incident[0].isdigit() and int(incident[0]) == int(incident_id):
+                        return incident[0]
+
+                print("\nIncident ID not found!")
+
+        # Ask whether user wants another attempt
+        while True:
+
+            retry = input(
+                "Would you like to try again? (yes/no): "
+            ).strip().lower()
+
+            if retry in ["yes", "y"]:
+                break
+
+            elif retry in ["no", "n", "exit"]:
+                print("\nOperation cancelled.")
+                return None
+
+            else:
+                print("Invalid choice! Enter yes or no.")
+
+
+# Display all incidents
+def display_incidents(incidents):
+
+    print("\n===== CYBERSECURITY INCIDENTS =====")
+
+    if len(incidents) == 0:
+        print("No incidents found.")
+        return
+
+    for incident in incidents:
+
+        print("Incident ID:", incident[0])
+        print("Incident Type:", incident[1])
+        print("Severity:", incident[2])
+        print("Status:", incident[3])
+        print("-----------------------------")
+
+
+# Add a new incident
+def add_incident():
+
+    print("\n===== ADD NEW INCIDENT =====")
+
+    incidents = read_incidents()
+
+    # Get incident ID
+    incident_id = get_valid_id(
+        "Enter Incident ID: ",
+        incidents,
+        check_duplicate=True
+    )
+
+    if incident_id is None:
+        return
+
+    # Get incident type
+    incident_type = get_valid_input(
+        "Enter Incident Type: "
+    )
+
+    if incident_type is None:
+        return
+
+    # Get severity
+    severity = get_valid_input(
+        "Enter Severity (Low/Medium/High/Critical): ",
+        ["low", "medium", "high", "critical"]
+    )
+
+    if severity is None:
+        return
+
+    # Get status
+    status = get_valid_input(
+        "Enter Status (Open/Investigating/Resolved): ",
+        ["open", "investigating", "resolved"]
+    )
+
+    if status is None:
+        return
+
+    # Create new incident
+    new_incident = [
+        incident_id,
+        incident_type,
+        severity,
+        status
+    ]
+
+    incidents.append(new_incident)
+
+    # Save incident
+    save_incidents(incidents)
+
+    print("\nIncident added successfully!")
+
+
+# Delete an incident
+def delete_incident():
+
+    print("\n===== DELETE INCIDENT =====")
+
+    incidents = read_incidents()
+
+    incident_id = get_valid_id(
+        "Enter Incident ID to delete: ",
+        incidents
+    )
+
+    if incident_id is None:
+        return
+
+    for incident in incidents:
+
+        if incident[0] == incident_id:
+
+            print("\nIncident Found:")
+            print("Incident ID:", incident[0])
+            print("Incident Type:", incident[1])
+            print("Severity:", incident[2])
+            print("Status:", incident[3])
+
+            confirm = input(
+                "\nAre you sure you want to delete this incident? (yes/no): "
+            ).strip().lower()
+
+            if confirm in ["yes", "y"]:
+
+                incidents.remove(incident)
+
+                save_incidents(incidents)
+
+                print("\nIncident deleted successfully!")
+
+            else:
+                print("\nDeletion cancelled.")
+
+            return
+
+
+# Update an incident
+def update_incident():
+
+    print("\n===== UPDATE INCIDENT =====")
+
+    incidents = read_incidents()
+
+    incident_id = get_valid_id(
+        "Enter Incident ID to update: ",
+        incidents
+    )
+
+    if incident_id is None:
+        return
+
+    for incident in incidents:
+
+        if incident[0] == incident_id:
+
+            print("\nCurrent Incident Information:")
+            print("Incident ID:", incident[0])
+            print("Current Type:", incident[1])
+            print("Current Severity:", incident[2])
+            print("Current Status:", incident[3])
+
+            print("\nPress Enter to keep existing information.")
+
+            # Update incident type
+            incident_type = get_valid_input(
+                "Enter New Incident Type: ",
+                allow_empty=True
+            )
+
+            if incident_type is None:
+                return
+
+            # Update severity
+            severity = get_valid_input(
+                "Enter New Severity (Low/Medium/High/Critical): ",
+                ["low", "medium", "high", "critical"],
+                allow_empty=True
+            )
+
+            if severity is None:
+                return
+
+            # Update status
+            status = get_valid_input(
+                "Enter New Status (Open/Investigating/Resolved): ",
+                ["open", "investigating", "resolved"],
+                allow_empty=True
+            )
+
+            if status is None:
+                return
+
+            # Update fields
+            if incident_type:
+                incident[1] = incident_type
+
+            if severity:
+                incident[2] = severity
+
+            if status:
+                incident[3] = status
+
+            # Display updated information
+            print("\n===== UPDATED INCIDENT INFORMATION =====")
+            print("Incident ID:", incident[0])
+            print("Incident Type:", incident[1])
+            print("Severity:", incident[2])
+            print("Status:", incident[3])
+
+            # Confirm changes
+            confirm = input(
+                "\nWould you like to save these changes? (yes/no): "
+            ).strip().lower()
+
+            if confirm in ["yes", "y"]:
+
+                save_incidents(incidents)
+
+                print("\nIncident updated successfully!")
+
+            else:
+                print("\nChanges cancelled. No updates saved.")
+
+            return
+
+
+# Main function
+def main():
+
+    while True:
+
+        print("\n====================================")
+        print("     CYBERSECURITY INCIDENT TRACKER")
+        print("====================================")
+
+        print("\n===== MANAGE INCIDENTS =====")
+        print("list   - Display all incidents")
+        print("add    - Add a new incident")
+        print("update - Update an existing incident")
+        print("del    - Delete an existing incident")
+        print("exit   - Close the program")
+
+        choice = input(
+            "\nEnter your choice: "
+        ).strip().lower()
+
+        # READ
+        if choice == "list":
+
+            incidents = read_incidents()
+            display_incidents(incidents)
+
+        # CREATE
+        elif choice == "add":
+
+            add_incident()
+
+        # UPDATE
+        elif choice == "update":
+
+            update_incident()
+
+        # DELETE
+        elif choice == "del":
+
+            delete_incident()
+
+        # EXIT
+        elif choice == "exit":
+
+            print(
+                "\nThank you for using Cybersecurity Incident Tracker!"
+            )
+
+            break
+
+        # INVALID COMMAND
+        else:
+
+            print(
+                "\nInvalid command! Please type list, add, update, del, or exit."
+            )
+
+
+# Start the program
+if __name__ == "__main__":
+    main()</code></pre>
+        </section>
+    </main>
+    <footer><p>Stockton University · CIST 3470: Application Development</p></footer>
+</body>
+</html>

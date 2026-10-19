@@ -1,0 +1,205 @@
+﻿<html>
+<head>
+    <title>Our Team Website</title>
+
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f4f6f9;
+        }
+
+
+        h1 {
+            color: Green;
+            text-align: center;
+        }
+
+
+        h2 {
+            color: #17365D;
+        }
+
+
+
+
+        .teamMember {
+            background-color:Lightgrey;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid lightgray;
+            border-radius: 10px;
+            overflow: auto;
+        }
+
+
+       
+        .memberImage {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            float: left;
+            margin-right: 25px;
+            border-radius: 10px;
+        }
+
+
+        .teamMember h3 {
+            color: #17365D;
+        }
+
+
+        
+
+
+        table {
+            border-collapse: collapse;
+            width: 65%;
+        }
+
+
+        td, th {
+            border: 1px solid black;
+            padding: 8px;
+        }
+
+
+        th {
+            background-color: lightblue;
+        }
+    </style>
+</head>
+
+
+<body>
+
+
+    <h1>Welcome to Our Team Website!</h1>
+
+
+    <h2>About Our Team</h2>
+    <p>
+        We are students at Stockton University
+        taking CIST 3470: Application Development.
+        This website introduces our team members
+        and our class project.
+    </p>
+
+
+    <h2>Meet Our Team</h2>
+
+
+    
+    <div class="teamMember">
+        <h3>Nafisa Nasrin</h3>
+
+
+        <img src="res/Nafisa.jpg"
+             alt="Nafisa Nasrin"
+             class="memberImage">
+
+
+        <p>Major: Computer Information Systems</p>
+        <p>Minor: Business Administration</p>
+
+
+        <p>
+        I am a Computer Information Systems student with a strong interest in data and         systems analysis. Recently, I have also developed an interest in cybersecurity. I am passionate         about continuously learning, exploring these fields, and expanding my technnical knowledge. My goal is to pursue a career in one of these areas where I can apply my skills and         continue to grow professionally.
+        </p>
+
+
+    </div>
+
+
+    
+
+
+
+
+    <div class="teamMember">
+        <h3>Michelle Mistretta</h3>
+
+
+        <img src="res/Michelle.jpg"
+             alt="Michelle Mistretta"
+             class="memberImage">
+
+
+        <p>Major: Computer Information Systems</p>
+        <p>Minor: Business Administration </p>
+        <p>
+        I have a strong interest in data analytics, especially where technology and business needs overlap. This is my final semester, and I’m excited to graduate and begin my         career.
+        </P>
+        
+    </div>
+
+
+    
+    <div class="teamMember">
+        <h3>Franceska Florio</h3>
+
+
+        <img src="res/Member3.jpg"
+             alt="Franceska Florio"
+             class="memberImage">
+
+
+        <p>Major: Computer Information Systems</p>
+        <p>Minor:None</p>
+       
+        
+    </div>
+
+
+    
+    <div class="teamMember">
+        <h3>Joshane Walsh</h3>
+
+
+        <img src="res/Joshane.jpg"
+             alt="Joshane Walsh"
+             class="memberImage">
+
+
+        <p>Major: Computer Information Systems</p>
+        <p>Minor: None</p>
+
+
+        <p>
+        I am a Computer Information Systems student with a strong interest in         technology and cybersecurity. I enjoy modifying gaming systems, exploring how technology works, and         developing my technical skills. I am passionate about expanding my knowledge and pursuing a career in cybersecurity.
+        </P>
+     
+        
+    </div>
+
+
+   
+    <div class="teamMember">
+        <h3>Abdul Azim</h3>
+
+
+        <img src="res/Member5.jpg"
+             alt="Abdul Azim"
+             class="memberImage">
+
+
+        <p>Major: Computer Information Systems</p>
+        <p>Minor: None</p>
+       
+        
+    </div>
+
+
+    <h2>Our Project</h2>
+    <p>
+        Our project is a Cybersecurity Incident
+        Tracker developed using Python.
+        It helps users record and manage
+        cybersecurity incidents.
+    </p>
+
+
+    
+</body>
+</html>

@@ -1,0 +1,92 @@
+/* General website appearance */
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 30px;
+    background-color: #f4f6f9;
+    color: black;
+}
+
+/* Main heading */
+
+h1 {
+    color: green;
+    text-align: center;
+}
+
+/* Section headings */
+
+h2 {
+    color: #17365D;
+}
+
+/* Navigation menu */
+
+nav {
+    background-color: #17365D;
+    padding: 15px;
+    text-align: center;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 20px;
+    font-size: 17px;
+}
+
+nav a:hover {
+    color: lightgreen;
+    text-decoration: underline;
+}
+
+/* Welcome section */
+
+.welcomeSection {
+    background-color: lightgray;
+    padding: 25px;
+    border: 1px solid gray;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.welcomeSection p {
+    line-height: 1.6;
+}
+
+/* Animated image */
+
+.welcomeImage {
+    width: 250px;
+    max-width: 100%;
+    height: auto;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+
+/* Team members section */
+
+.membersSection {
+    background-color: lightgray;
+    padding: 25px;
+    border: 1px solid gray;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.membersSection p {
+    font-size: 16px;
+    margin: 10px;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    margin-top: 30px;
+    font-size: 14px;
+    color: #555;
+}
