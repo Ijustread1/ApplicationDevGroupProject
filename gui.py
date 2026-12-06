@@ -1,7 +1,9 @@
 
 import tkinter as tk
+import sqlite3
 from tkinter import ttk, messagebox
 
+import database
 
 
 class CybersecurityGUI:
@@ -11,15 +13,15 @@ class CybersecurityGUI:
         self.root.geometry("1150x750")
         self.root.minsize(950, 650)
 
-        # Theme colors
-        self.bg = "#101827"
-        self.sidebar_color = "#172337"
-        self.panel = "#1D2B40"
-        self.input_color = "#25364E"
-        self.accent = "#405B79"
-        self.danger = "#854658"
-        self.white = "#F1F5F9"
-        self.muted = "#A7B7CB"
+        self.bg = "#EAF2F8"      
+        self.sidebar_color ="#D4E6F1" 
+        self.panel ="#FFFFFF"   
+        self.input_color =   "#E8EEF5"  
+        self.accent = "#85B9E3"      
+        self.danger ="#F2B8B5"    
+        self.white ="#1E293B"    
+        self.muted ="#475569"  
+
 
         self.root.configure(bg=self.bg)
 
@@ -29,13 +31,8 @@ class CybersecurityGUI:
         self.status = tk.StringVar(value="Open")
         self.search = tk.StringVar()
 
-
-        self.records = [
-            ("101", "Phishing", "High", "Open"),
-            ("102", "Malware", "Critical", "Investigating"),
-            ("103", "Unauthorized Access", "Medium", "Resolved"),
-            ("104", "Ransomware", "Critical", "Open")
-        ]
+        database.initialize_database()
+        self.records = []
 
         self.setup_styles()
         self.build_sidebar()
@@ -71,12 +68,52 @@ class CybersecurityGUI:
             foreground=[("selected", self.white)]
         )
 
+        button_colors = {
+##            "Sidebar.TButton": self.input_color,
+##            "Action.TButton": self.input_color,
+##            "Add.TButton": self.accent,
+##            "Delete.TButton": self.danger,
+            
+              "Sidebar.TButton": self.accent,
+              "Action.TButton": self.input_color,
+              "Add.TButton": self.accent,
+              "Delete.TButton": self.danger,
+            
+        }
+
+        for name, color in button_colors.items():
+            style.configure(
+                name,
+                background=color,
+                foreground=self.white,
+                font=("Arial", 11, "bold"),
+                padding=(16, 9),
+                borderwidth=0,
+                relief="flat",
+            )
+            style.map(
+                name,
+                background=[("pressed", self.panel), ("active", color)],
+                foreground=[("pressed", self.white), ("active", self.white)],
+            )
+
+        style.configure("Sidebar.TButton", anchor="w", padding=(20, 14))
+
+        # Severity and Status both use this style.
         style.configure(
             "Tracker.TCombobox",
             fieldbackground=self.input_color,
             background=self.input_color,
             foreground=self.white,
-            padding=5
+            arrowcolor=self.white,
+            padding=5,
+        )
+        style.map(
+            "Tracker.TCombobox",
+            fieldbackground=[("readonly", self.input_color)],
+            foreground=[("readonly", self.white)],
+            selectbackground=[("readonly", self.accent)],
+            selectforeground=[("readonly", self.white)],
         )
 
     def build_sidebar(self):
@@ -90,17 +127,18 @@ class CybersecurityGUI:
         sidebar.grid_propagate(False)
 
         tk.Label(
-            sidebar, text="⬡ CYBERSEC",
+            #sidebar, text="⬡ CYBERSEC",
+            sidebar, text="CYBERSECURITY",
             bg=self.sidebar_color,
-            fg="#8AB8D3",
-            font=("Arial", 18, "bold")
+            fg= "#1E293B",      ## "#8AB8D3",
+            font=("Arial", 16, "bold")
         ).pack(pady=(35, 4))
 
         tk.Label(
             sidebar, text="INCIDENT TRACKER",
             bg=self.sidebar_color,
             fg=self.muted,
-            font=("Arial", 9)
+            font=("Arial", 10, "bold")
         ).pack(pady=(0, 40))
 
         self.sidebar_button(
@@ -122,21 +160,14 @@ class CybersecurityGUI:
         ).pack(side="bottom", pady=25)
 
     def sidebar_button(self, parent, text, command):
-        tk.Button(
+        button = ttk.Button(
             parent,
             text=text,
             command=command,
-            bg=self.input_color,
-            fg=self.white,
-            activebackground=self.accent,
-            activeforeground=self.white,
-            relief="flat",
-            anchor="w",
-            padx=20,
-            pady=14,
-            font=("Arial", 11),
-            cursor="hand2"
-        ).pack(fill="x", padx=12, pady=5)
+            style="Sidebar.TButton",
+            cursor="hand2",
+        )
+        button.pack(fill="x", padx=12, pady=5)
 
     def build_pages(self):
         self.content = tk.Frame(self.root, bg=self.bg)
@@ -393,20 +424,21 @@ class CybersecurityGUI:
         )
 
     def action_button(self, parent, label, command, bg):
-        tk.Button(
+        if bg == self.danger:
+            button_style = "Delete.TButton"
+        elif bg == self.accent:
+            button_style = "Add.TButton"
+        else:
+            button_style = "Action.TButton"
+
+        button = ttk.Button(
             parent,
             text=label,
             command=command,
-            bg=bg,
-            fg=self.white,
-            activebackground=self.accent,
-            activeforeground=self.white,
-            relief="flat",
-            padx=16,
-            pady=9,
-            font=("Arial", 10, "bold"),
-            cursor="hand2"
-        ).pack(side="left", padx=(0, 8))
+            style=button_style,
+            cursor="hand2",
+        )
+        button.pack(side="left", padx=(0, 8))
 
     def build_about(self):
         page = self.about
@@ -422,6 +454,13 @@ class CybersecurityGUI:
 
         sections = [
             (
+                "About Our Team",
+                "We are Computer Information Systems students at "
+                "Stockton University, taking CIST 3470: "
+                 "Application Development, Group Project #2" 
+            ),
+            (
+                
                 "Cybersecurity Incident Tracker",
                 "A Python application for organizing and "
                 "managing cybersecurity incident records."
@@ -432,17 +471,33 @@ class CybersecurityGUI:
                 "through a user-friendly graphical interface."
             ),
             (
+                "Key Features",
+                "Incident management, severity classification, "
+                "status tracking, search functionality, "
+                "and an incident summary dashboard."
+            ),
+            (
                 "Technologies",
-                "Python • Tkinter • SQLite (integration pending)"
+                "Python • Tkinter • SQLite"
             ),
             (
-                "Development Team",
-                "Add your group members' names and roles here."
-            ),
-            (
-                "Course",
-                "CIST 3470 — Group Project #2"
+##                "Development Team",
+##                "• Joshane Walsh - CIS Major"
+##                "• Nafisa Nasrin - CIS Major"
+##                "• Michelle Mistretta- CIS Major"
+##                "• Francesca Florio - CIS Major"
+##                "• Abdul Azim - CIS Major"
+                  "Development Team",
+                  "• Joshane Walsh - CIS Major\n"
+                  "• Nafisa Nasrin - CIS Major\n"
+                  "• Michelle Mistretta - CIS Major\n"
+                  "• Francesca Florio - CIS Major\n"
+                  "• Abdul Azim - CIS Major"
+
+                  
             )
+            
+            
         ]
 
         for heading, description in sections:
@@ -461,52 +516,42 @@ class CybersecurityGUI:
             ).pack(anchor="w", pady=(0, 18))
 
     def show_records(self):
-        # GUI display logic using demonstration records
+        try:
+            self.records = database.get_incidents()
+        except sqlite3.Error as error:
+            messagebox.showerror("Unable to load incidents", str(error))
+            return
+
         keyword = self.search.get().strip().lower()
 
         for item in self.tree.get_children():
             self.tree.delete(item)
 
         for record in self.records:
-            searchable = " ".join(record).lower()
+            # SQLite returns the ID as an integer. Convert it for searching.
+            searchable = " ".join(str(value) for value in record).lower()
             if keyword in searchable:
-                self.tree.insert(
-                    "", "end", values=record
-                )
+                self.tree.insert("", "end", values=record)
 
         self.update_summary()
 
     def update_summary(self):
-        # Dashboard cards summarize all demo records
-        self.summary_labels["total"].config(
-            text=str(len(self.records))
-        )
+        self.summary_labels["total"].config(text=len(self.records))
         self.summary_labels["open"].config(
-            text=str(sum(
-                row[3] == "Open"
-                for row in self.records
-            ))
+            text=sum(row[3] == "Open" for row in self.records)
         )
         self.summary_labels["critical"].config(
-            text=str(sum(
-                row[2] == "Critical"
-                for row in self.records
-            ))
+            text=sum(row[2] == "Critical" for row in self.records)
         )
 
     def on_select(self, event=None):
         selected = self.tree.selection()
-        if not selected:
-            return
-
-        values = self.tree.item(selected[0], "values")
-        if not values:
-            return
-
-        self.incident_id.set(values[0])
-        self.incident_type.set(values[1])
-        self.severity.set(values[2])
-        self.status.set(values[3])
+        if selected:
+            values = self.tree.item(selected[0], "values")
+            self.incident_id.set(values[0])
+            self.incident_type.set(values[1])
+            self.severity.set(values[2])
+            self.status.set(values[3])
 
     def clear_form(self):
         for item in self.tree.selection():
@@ -517,35 +562,82 @@ class CybersecurityGUI:
         self.severity.set("Low")
         self.status.set("Open")
 
-
-
     def add_clicked(self):
-        messagebox.showinfo(
-            "Add Incident",
-            "Connect your group's SQLite INSERT function."
-        )
-
-    def update_clicked(self):
-        messagebox.showinfo(
-            "Update Incident",
-            "Connect your group's SQLite UPDATE function."
-        )
-
-    def delete_clicked(self):
-        if not self.tree.selection():
-            messagebox.showwarning(
-                "Selection Required",
-                "Please select an incident first."
-            )
+        incident_type = self.incident_type.get().strip()
+        if not incident_type:
+            messagebox.showwarning("Missing information", "Enter an incident type.")
             return
 
-        messagebox.showinfo(
-            "Delete Incident",
-            "Connect your group's SQLite DELETE function."
-        )
+        try:
+            incident_id = database.add_incident(
+                incident_type,
+                self.severity.get(),
+                self.status.get()
+            )
+        except sqlite3.Error as error:
+            messagebox.showerror("Unable to add incident", str(error))
+            return
 
+        self.clear_form()
+        self.show_records()
+        messagebox.showinfo("Incident added", f"Saved incident #{incident_id}.")
+
+    def update_clicked(self):
+        selected = self.tree.selection()
+        if not selected:
+            messagebox.showwarning("Selection required", "Select a row to update.")
+            return
+
+        incident_type = self.incident_type.get().strip()
+        if not incident_type:
+            messagebox.showwarning("Missing information", "Enter an incident type.")
+            return
+
+        # Use the selected row's ID so the update targets that exact incident.
+        incident_id = self.tree.item(selected[0], "values")[0]
+        try:
+            changed = database.update_incident(
+                incident_id,
+                incident_type,
+                self.severity.get(),
+                self.status.get()
+            )
+        except sqlite3.Error as error:
+            messagebox.showerror("Unable to update incident", str(error))
+            return
+
+        self.clear_form()
+        self.show_records()
+        if changed == 0:
+            messagebox.showwarning("Incident missing", "This incident no longer exists.")
+
+    def delete_clicked(self):
+        selected = self.tree.selection()
+        if not selected:
+            messagebox.showwarning("Selection required", "Select a row to delete.")
+            return
+
+        incident_id = self.tree.item(selected[0], "values")[0]
+        if not messagebox.askyesno("Confirm deletion", f"Delete incident #{incident_id}?"):
+            return
+
+        try:
+            deleted = database.delete_incident(incident_id)
+        except sqlite3.Error as error:
+            messagebox.showerror("Unable to delete incident", str(error))
+            return
+
+        self.clear_form()
+        self.show_records()
+        if deleted == 0:
+            messagebox.showwarning("Incident missing", "This incident no longer exists.")
 
 if __name__ == "__main__":
-    root = tk.Tk()
-    app = CybersecurityGUI(root)
-    root.mainloop()
+        root = tk.Tk()
+        try:
+            app = CybersecurityGUI(root)
+        except sqlite3.Error as error:
+            messagebox.showerror("Unable to open database", str(error), parent=root)
+            root.destroy()
+        else:
+            root.mainloop()
